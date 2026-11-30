@@ -97,6 +97,35 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, m
   );
 }
 
+export function LightHeader({ title, onBack, onMenu, onBell }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.lightBar, { paddingTop: insets.top + 6 }]}>
+      {onMenu ? (
+        <Pressable onPress={onMenu} hitSlop={10} style={styles.lightBtn}>
+          <Ionicons name="menu" size={26} color={colors.ink} />
+        </Pressable>
+      ) : onBack ? (
+        <Pressable onPress={onBack} hitSlop={10} style={styles.lightBtn}>
+          <Ionicons name="chevron-back" size={26} color={colors.ink} />
+        </Pressable>
+      ) : (
+        <View style={styles.lightBtn} />
+      )}
+      {title ? (
+        <Text style={styles.lightTitle} numberOfLines={1}>{title}</Text>
+      ) : (
+        <View style={styles.mark}>
+          <Text style={styles.markText}>ஓம்</Text>
+        </View>
+      )}
+      <Pressable onPress={onBell} hitSlop={10} style={styles.lightBtn}>
+        <Ionicons name="notifications-outline" size={23} color={colors.ink} />
+      </Pressable>
+    </View>
+  );
+}
+
 export function AppHeader({ title, subtitle, onBack, right }) {
   const insets = useSafeAreaInsets();
   return (
@@ -104,14 +133,14 @@ export function AppHeader({ title, subtitle, onBack, right }) {
       <View style={styles.headerRow}>
         {onBack ? (
           <Pressable onPress={onBack} hitSlop={12} style={styles.back}>
-            <Ionicons name="chevron-back" size={22} color={colors.cream} />
+            <Ionicons name="chevron-back" size={22} color={colors.ink} />
           </Pressable>
         ) : (
           <View style={styles.backSpacer} />
         )}
         <View style={styles.headerText}>
-          <Text style={styles.headerTitle}>{title}</Text>
-          {subtitle ? <Text style={styles.headerSub}>{subtitle}</Text> : null}
+          <Text style={styles.headerTitle} numberOfLines={2}>{title}</Text>
+          {subtitle ? <Text style={styles.headerSub} numberOfLines={1}>{subtitle}</Text> : null}
         </View>
         {right || <View style={styles.backSpacer} />}
       </View>
@@ -212,13 +241,34 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: colors.line,
+    width: '100%',
     paddingHorizontal: 12,
     paddingVertical: 12,
     color: colors.ink,
     fontSize: 16,
+    outlineStyle: 'none',
   },
   inputMulti: { minHeight: 88, textAlignVertical: 'top' },
-  header: { backgroundColor: colors.maroonDeep, paddingHorizontal: 12, paddingBottom: 16 },
+  lightBar: {
+    backgroundColor: colors.card,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 8,
+    paddingBottom: 8,
+  },
+  lightBtn: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  lightTitle: { flex: 1, textAlign: 'center', color: colors.ink, fontSize: 18, fontWeight: '800' },
+  mark: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FFE7CC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  markText: { color: colors.orange, fontWeight: '800', fontSize: 12 },
+  header: { backgroundColor: colors.card, paddingHorizontal: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.line },
   headerRow: { flexDirection: 'row', alignItems: 'center' },
   back: {
     width: 36,
@@ -226,12 +276,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: colors.cream,
   },
   backSpacer: { width: 36 },
-  headerText: { flex: 1, paddingHorizontal: 10 },
-  headerTitle: { color: colors.cream, fontSize: 20, fontWeight: '700' },
-  headerSub: { color: '#F0D7C4', marginTop: 2 },
+  headerText: { flex: 1, minWidth: 0, paddingHorizontal: 10 },
+  headerTitle: { color: colors.ink, fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  headerSub: { color: colors.muted, marginTop: 2, textAlign: 'center' },
   empty: { padding: 24, alignItems: 'stretch', gap: 16 },
   emptyTitle: { color: colors.muted, fontSize: 16, textAlign: 'center', lineHeight: 22 },
 });

@@ -1,10 +1,26 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { installFonts } from './src/fonts';
 import { AppProvider, useApp } from './src/store';
+
+installFonts();
 import { RootNavigator } from './src/navigation';
+import SideDrawer from './src/SideDrawer';
 import { colors } from './src/theme';
+
+if (Platform.OS === 'web' && typeof document !== 'undefined' && !document.getElementById('bai-web-shell')) {
+  const style = document.createElement('style');
+  style.id = 'bai-web-shell';
+  style.textContent = `
+    html, body, #root { height: 100%; margin: 0; }
+    body { background: #2A0C12; overflow: hidden; }
+    #root { display: flex; min-height: 100%; }
+    input, textarea { outline: none; }
+  `;
+  document.head.appendChild(style);
+}
 
 const navTheme = {
   ...DefaultTheme,
@@ -34,23 +50,50 @@ function Gate() {
   if (!ready) return <Splash />;
   return (
     <NavigationContainer theme={navTheme}>
-      <StatusBar style="light" />
-      <RootNavigator />
+      <StatusBar style="dark" />
+      <View style={styles.shell}>
+        <RootNavigator />
+        <SideDrawer />
+      </View>
     </NavigationContainer>
+  );
+}
+
+function PhoneColumn({ children }) {
+  if (Platform.OS !== 'web') return children;
+  return (
+    <View style={styles.webPage}>
+      <View style={styles.phone}>{children}</View>
+    </View>
   );
 }
 
 export default function App() {
   return (
-    <SafeAreaProvider>
-      <AppProvider>
-        <Gate />
-      </AppProvider>
-    </SafeAreaProvider>
+    <PhoneColumn>
+      <SafeAreaProvider>
+        <AppProvider>
+          <Gate />
+        </AppProvider>
+      </SafeAreaProvider>
+    </PhoneColumn>
   );
 }
 
 const styles = StyleSheet.create({
+  webPage: {
+    flex: 1,
+    backgroundColor: '#2A0C12',
+    alignItems: 'center',
+  },
+  shell: { flex: 1 },
+  phone: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 420,
+    overflow: 'hidden',
+    backgroundColor: colors.cream,
+  },
   splash: {
     flex: 1,
     backgroundColor: colors.maroonDeep,

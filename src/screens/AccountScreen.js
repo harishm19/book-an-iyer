@@ -1,74 +1,135 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { getCity } from '../data';
-import { bi } from '../format';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../store';
 import { colors } from '../theme';
-import { AppHeader, DemoNote, Field, LanguageToggle, PrimaryButton } from '../components';
+import { LightHeader } from '../components';
+import { OrderCard } from './CartScreen';
 
 export default function AccountScreen({ navigation }) {
-  const { t, language, cityId, profile, updateProfile } = useApp();
-  const city = getCity(cityId);
+  const { t, language, profile, updateProfile, session, orders } = useApp();
   const [name, setName] = useState(profile.name);
+  const [email, setEmail] = useState(profile.email || '');
   const [phone, setPhone] = useState(profile.phone);
-  const [gothram, setGothram] = useState(profile.gothram);
-  const [nakshatram, setNakshatram] = useState(profile.nakshatram);
+  const [address, setAddress] = useState(profile.address || '');
   const [saved, setSaved] = useState(false);
+  const initial = (name || session?.name || 'அ').trim().slice(0, 1);
 
   function save() {
     updateProfile({
       name: name.trim(),
+      email: email.trim(),
       phone: phone.replace(/\D/g, ''),
-      gothram: gothram.trim(),
-      nakshatram: nakshatram.trim(),
+      address: address.trim(),
     });
     setSaved(true);
   }
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={t('account')} subtitle={t('tagline')} right={<LanguageToggle tone="light" />} />
+      <LightHeader title={t('profileTitle')} onBack={() => navigation.navigate('Home')} onBell={() => navigation.navigate('Bookings')} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <DemoNote />
-        <Text style={styles.label}>{t('language')}</Text>
-        <View style={styles.langRow}>
-          <LanguageToggle />
-        </View>
-        <Text style={styles.label}>{t('yourCity')}</Text>
-        <Pressable style={styles.city} onPress={() => navigation.navigate('City')}>
-          <View>
-            <Text style={styles.cityName}>{bi(language, city)}</Text>
-            <Text style={styles.meta}>{t('change')}</Text>
+        <View style={styles.avatarWrap}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initial}</Text>
           </View>
+          <View style={styles.edit}>
+            <Ionicons name="image-outline" size={14} color={colors.red} />
+          </View>
+        </View>
+
+        <ProfileField label={`${t('fullName')} *`} value={name} onChangeText={setName} />
+        <ProfileField label={`${t('email')} *`} value={email} onChangeText={setEmail} keyboardType="email-address" />
+        <ProfileField label={`${t('mobile')} *`} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
+        <ProfileField label={`${t('address')} *`} value={address} onChangeText={setAddress} multiline />
+
+        <Pressable style={styles.submit} onPress={save}>
+          <Text style={styles.submitText}>{saved ? t('saved') : t('submit')}</Text>
         </Pressable>
-        <Text style={styles.heading}>{t('profile')}</Text>
-        <Text style={styles.meta}>{t('profileHint')}</Text>
-        <Field label={t('name')} value={name} onChangeText={setName} placeholder={t('nameHint')} />
-        <Field label={t('phone')} value={phone} onChangeText={setPhone} placeholder={t('phoneHint')} keyboardType="phone-pad" />
-        <Field label={t('gothram')} value={gothram} onChangeText={setGothram} placeholder={t('gothramHint')} />
-        <Field label={t('nakshatram')} value={nakshatram} onChangeText={setNakshatram} placeholder={t('nakshatram')} />
-        <PrimaryButton label={saved ? t('saved') : t('save')} onPress={save} />
-        <Text style={styles.heading}>{t('about')}</Text>
-        <Text style={styles.bodyText}>{t('aboutBody')}</Text>
+
+        <Text style={styles.ordersTitle}>{t('orders')}</Text>
+        {orders.length === 0 ? <Text style={styles.empty}>{t('noOrders')}</Text> : null}
+        {orders.map((order) => (
+          <OrderCard key={order.id} order={order} language={language} t={t} />
+        ))}
       </ScrollView>
+    </View>
+  );
+}
+
+function ProfileField({ label, value, onChangeText, keyboardType, multiline }) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        keyboardType={keyboardType}
+        multiline={multiline}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[styles.input, multiline && styles.inputMulti, focused && styles.inputOn]}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  body: { padding: 16, paddingBottom: 32 },
-  label: { color: colors.muted, fontWeight: '700', marginBottom: 8, marginTop: 8 },
-  heading: { color: colors.ink, fontWeight: '800', fontSize: 18, marginTop: 18, marginBottom: 6 },
-  langRow: { alignItems: 'flex-start' },
-  city: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.line,
+  body: { padding: 16, paddingBottom: 36 },
+  avatarWrap: { alignSelf: 'center', marginTop: 8, marginBottom: 18 },
+  avatar: {
+    width: 108,
+    height: 108,
+    borderRadius: 54,
+    borderWidth: 2,
+    borderColor: colors.red,
+    backgroundColor: '#FFE7CC',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  cityName: { color: colors.ink, fontWeight: '800', fontSize: 18 },
-  meta: { color: colors.muted, marginTop: 4, marginBottom: 8 },
-  bodyText: { color: colors.ink, lineHeight: 22 },
+  avatarText: { color: colors.ink, fontSize: 36, fontWeight: '800' },
+  edit: {
+    position: 'absolute',
+    right: 0,
+    bottom: 4,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  field: { marginBottom: 14 },
+  label: { color: '#4A4A4A', fontWeight: '700', marginBottom: 8 },
+  input: {
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: '#E4E4E4',
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    color: colors.ink,
+    fontSize: 16,
+    outlineStyle: 'none',
+  },
+  inputMulti: { minHeight: 96, textAlignVertical: 'top' },
+  inputOn: { borderColor: colors.red },
+  submit: {
+    alignSelf: 'center',
+    marginTop: 12,
+    backgroundColor: colors.yellow,
+    borderRadius: 14,
+    minWidth: 180,
+    minHeight: 52,
+    paddingHorizontal: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  submitText: { color: colors.ink, fontWeight: '800', fontSize: 18 },
+  ordersTitle: { color: colors.ink, fontWeight: '800', fontSize: 18, marginTop: 28, marginBottom: 8 },
+  empty: { color: colors.muted, marginBottom: 8 },
 });

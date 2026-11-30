@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { AppHeader, EmptyState } from '../components';
 
 export default function BookingsScreen({ navigation }) {
-  const { t, language, bookings } = useApp();
+  const { t, language, bookings, session } = useApp();
   const [tab, setTab] = useState('upcoming');
   const today = todayIso();
   const upcoming = bookings.filter((item) => item.status === 'confirmed' && item.date >= today);
@@ -16,14 +16,18 @@ export default function BookingsScreen({ navigation }) {
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={t('bookings')} subtitle={t('englishName')} />
+      <AppHeader title={session?.role === 'user' ? t('requests') : t('bookings')} onBack={session?.role === 'user' ? () => navigation.goBack() : undefined} />
       <View style={styles.tabs}>
         <Tab label={`${t('upcoming')} (${upcoming.length})`} selected={tab === 'upcoming'} onPress={() => setTab('upcoming')} />
         <Tab label={`${t('past')} (${past.length})`} selected={tab === 'past'} onPress={() => setTab('past')} />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
         {list.length === 0 ? (
-          <EmptyState title={t('emptyBookings')} action={t('findPooja')} onAction={() => navigation.navigate('Services')} />
+          <EmptyState
+            title={t('emptyBookings')}
+            action={session?.role === 'user' ? t('findPooja') : undefined}
+            onAction={session?.role === 'user' ? () => navigation.navigate('Services') : undefined}
+          />
         ) : (
           list.map((booking) => {
             const ceremony = getCeremony(booking.ceremonyId);
