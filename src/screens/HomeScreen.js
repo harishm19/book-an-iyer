@@ -1,10 +1,30 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { categories, getCeremony, getCity, iyersForCity, popularIds } from '../data';
 import { bi } from '../format';
 import { useApp } from '../store';
 import { colors } from '../theme';
 import { LightHeader } from '../components';
+
+const CATEGORY_IMAGES = {
+  home: require('../../assets/poojas/pooja-home.jpg'),
+  homam: require('../../assets/poojas/pooja-homam.jpg'),
+  samskara: require('../../assets/poojas/pooja-samskara.jpg'),
+  shraddha: require('../../assets/poojas/pooja-shraddha.jpg'),
+  virtual: require('../../assets/poojas/pooja-online.jpg'),
+  temple: require('../../assets/poojas/pooja-temple.jpg'),
+  festival: require('../../assets/poojas/pooja-festival.jpg'),
+  antyesti: require('../../assets/poojas/pooja-last-rites.jpg'),
+};
+
+const CEREMONY_IMAGES = {
+  'ganapathi-homam': require('../../assets/poojas/pooja-ganapathi.jpg'),
+  gruhapravesam: require('../../assets/poojas/pooja-gruhapravesam.jpg'),
+  upanayanam: require('../../assets/poojas/pooja-samskara.jpg'),
+  'amavasya-tarpanam': require('../../assets/poojas/pooja-shraddha.jpg'),
+  seemantham: require('../../assets/poojas/pooja-lakshmi.jpg'),
+  'virtual-ganapathi': require('../../assets/poojas/pooja-online.jpg'),
+};
 
 const AVATAR = ['#FFE0B2', '#C8E6C9', '#FFF3B0', '#FFCDD2'];
 
@@ -28,10 +48,7 @@ export default function HomeScreen({ navigation }) {
               <Ionicons name="arrow-forward" size={16} color={colors.card} />
             </View>
           </View>
-          <View style={styles.bannerArt}>
-            <MaterialCommunityIcons name="fire" size={42} color="#FFF3E0" />
-            <MaterialCommunityIcons name="flower-tulip" size={22} color="#FFE082" style={styles.artFlower} />
-          </View>
+          <Image source={CATEGORY_IMAGES.homam} style={styles.bannerPhoto} />
         </Pressable>
 
         <Section title={t('typesTitle')} action={t('viewAll')} onAction={() => navigation.navigate('Services')}>
@@ -39,12 +56,10 @@ export default function HomeScreen({ navigation }) {
             {categories.map((category) => (
               <Pressable
                 key={category.id}
-                style={styles.typeCard}
+                style={styles.typeWrap}
                 onPress={() => navigation.navigate('CeremonyList', { categoryId: category.id })}
               >
-                <View style={[styles.typeArt, { backgroundColor: category.tint }]}>
-                  <MaterialCommunityIcons name={category.icon} size={34} color={colors.red} />
-                </View>
+                <Image source={CATEGORY_IMAGES[category.id]} style={styles.typeArt} />
                 <Text style={styles.typeLabel} numberOfLines={2}>{bi(language, category)}</Text>
               </Pressable>
             ))}
@@ -55,12 +70,9 @@ export default function HomeScreen({ navigation }) {
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
             {popularIds.map((id) => {
               const ceremony = getCeremony(id);
-              const category = categories.find((item) => item.id === ceremony.category);
               return (
                 <Pressable key={id} style={styles.circleWrap} onPress={() => navigation.navigate('Ceremony', { id })}>
-                  <View style={[styles.circle, { backgroundColor: category?.tint || '#FFF3E0' }]}>
-                    <MaterialCommunityIcons name={category?.icon || 'om'} size={28} color={colors.red} />
-                  </View>
+                  <Image source={CEREMONY_IMAGES[id]} style={styles.circle} />
                   <Text style={styles.circleLabel} numberOfLines={2}>{bi(language, ceremony)}</Text>
                 </Pressable>
               );
@@ -145,8 +157,7 @@ const styles = StyleSheet.create({
   bannerBody: { color: '#FFF6EA', marginTop: 6, lineHeight: 20, fontSize: 14 },
   bookNow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16 },
   bookNowText: { color: colors.card, fontWeight: '800', fontSize: 16 },
-  bannerArt: { width: 92, alignItems: 'center', justifyContent: 'center', zIndex: 1 },
-  artFlower: { position: 'absolute', right: 8, bottom: 18 },
+  bannerPhoto: { width: 108, height: 108, borderRadius: 16, zIndex: 1 },
   section: { marginTop: 22 },
   sectionRow: {
     flexDirection: 'row',
@@ -159,25 +170,16 @@ const styles = StyleSheet.create({
   viewAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   viewAllText: { color: colors.muted, fontWeight: '600' },
   row: { paddingHorizontal: 16, gap: 12 },
-  typeCard: {
-    width: 108,
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: colors.red,
-    overflow: 'hidden',
-  },
-  typeArt: { height: 78, alignItems: 'center', justifyContent: 'center' },
-  typeLabel: { color: colors.ink, fontWeight: '700', textAlign: 'center', paddingHorizontal: 6, paddingVertical: 8, fontSize: 13 },
-  circleWrap: { width: 84, alignItems: 'center' },
+  typeWrap: { width: 84, alignItems: 'center' },
+  typeArt: { width: 72, height: 72, borderRadius: 18, backgroundColor: '#F8E7DC' },
+  typeLabel: { color: colors.ink, fontWeight: '700', textAlign: 'center', marginTop: 8, fontSize: 12, lineHeight: 16 },
+  circleWrap: { width: 104, alignItems: 'center' },
   circle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 1.5,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 2,
     borderColor: colors.red,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   circleLabel: { color: colors.ink, fontWeight: '700', textAlign: 'center', marginTop: 8, fontSize: 12, lineHeight: 16 },
   list: { paddingHorizontal: 16, gap: 10 },
@@ -187,8 +189,8 @@ const styles = StyleSheet.create({
     gap: 12,
     backgroundColor: colors.card,
     borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: colors.red,
+    borderWidth: 1,
+    borderColor: '#F0B4B0',
     padding: 12,
   },
   avatar: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
