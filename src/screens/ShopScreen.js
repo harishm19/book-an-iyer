@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { getProduct, products, shopCategories } from '../products';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { shopCategories } from '../products';
 import { bi, money } from '../format';
 import { useApp } from '../store';
 import { colors } from '../theme';
 import { AppHeader } from '../components';
 
 export default function ShopScreen({ navigation }) {
-  const { t, language, addToCart, cartCount, hiddenProducts } = useApp();
+  const { t, language, addToCart, cartCount, catalog } = useApp();
   const [category, setCategory] = useState('all');
-  const visible = products.filter((item) => !hiddenProducts.includes(item.id) && (category === 'all' || item.category === category));
+  const visible = catalog.filter((item) => !item.hidden && (category === 'all' || item.category === category));
 
   return (
     <View style={styles.screen}>
@@ -32,6 +32,7 @@ export default function ShopScreen({ navigation }) {
         </ScrollView>
         {visible.map((item) => (
           <Pressable key={item.id} style={styles.card} onPress={() => navigation.navigate('Product', { id: item.id })}>
+            {item.image ? <Image source={{ uri: item.image }} style={styles.thumb} /> : null}
             <View style={styles.copy}>
               <Text style={styles.name}>{bi(language, item)}</Text>
               <Text style={styles.blurb}>{bi(language, item.blurb)}</Text>
@@ -41,9 +42,7 @@ export default function ShopScreen({ navigation }) {
             </View>
             <Pressable
               style={styles.add}
-              onPress={() => {
-                if (getProduct(item.id)) addToCart(item.id);
-              }}
+              onPress={() => addToCart(item.id)}
             >
               <Text style={styles.addText}>{t('add')}</Text>
             </Pressable>
@@ -63,6 +62,7 @@ const styles = StyleSheet.create({
   chipText: { color: colors.ink, fontWeight: '700' },
   chipTextOn: { color: colors.cream },
   card: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.card, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: colors.line },
+  thumb: { width: 56, height: 56, borderRadius: 12 },
   copy: { flex: 1, minWidth: 0 },
   name: { color: colors.ink, fontWeight: '800', fontSize: 16 },
   blurb: { color: colors.muted, marginTop: 4, lineHeight: 18 },

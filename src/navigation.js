@@ -25,6 +25,9 @@ import { AboutScreen, ContactScreen } from './screens/InfoScreens';
 import AdminHomeScreen from './screens/AdminHomeScreen';
 import AdminOrdersScreen from './screens/AdminOrdersScreen';
 import AdminProductsScreen from './screens/AdminProductsScreen';
+import AdminAuthScreen from './screens/AdminAuthScreen';
+import IyerBookingsScreen from './screens/IyerBookingsScreen';
+import { AdminInventoryScreen, AdminIyersScreen, AdminPaymentsScreen, AdminReportsScreen } from './screens/AdminDesk';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -85,9 +88,17 @@ function AdminTabs() {
   return (
     <Tab.Navigator screenOptions={tabOptions(t)}>
       <Tab.Screen name="Dashboard" component={AdminHomeScreen} />
-      <Tab.Screen name="Bookings" component={BookingsScreen} />
       <Tab.Screen name="Orders" component={AdminOrdersScreen} />
       <Tab.Screen name="Products" component={AdminProductsScreen} />
+    </Tab.Navigator>
+  );
+}
+
+function IyerTabs() {
+  const { t } = useApp();
+  return (
+    <Tab.Navigator screenOptions={tabOptions(t)}>
+      <Tab.Screen name="Bookings" component={IyerBookingsScreen} />
     </Tab.Navigator>
   );
 }
@@ -121,14 +132,27 @@ export function RootNavigator() {
         <Stack.Screen name="Role" component={RoleScreen} />
         <Stack.Screen name="UserLogin" component={UserLoginScreen} />
         <Stack.Screen name="IyerLogin" component={AdminLoginScreen} />
+        <Stack.Screen name="AdminLogin" component={AdminAuthScreen} />
+      </Stack.Navigator>
+    );
+  }
+  if (session.role === 'admin') {
+    return (
+      <Stack.Navigator key="admin" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Tabs" component={AdminTabs} />
+        <Stack.Screen name="Inventory" component={AdminInventoryScreen} />
+        <Stack.Screen name="Reports" component={AdminReportsScreen} />
+        <Stack.Screen name="Payments" component={AdminPaymentsScreen} />
+        <Stack.Screen name="IyerAccess" component={AdminIyersScreen} />
+        {sharedScreens()}
       </Stack.Navigator>
     );
   }
   if (session.role === 'iyer') {
     return (
-      <Stack.Navigator key="admin" screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Tabs" component={AdminTabs} />
-        {sharedScreens()}
+      <Stack.Navigator key="iyer" screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="Tabs" component={IyerTabs} />
+        <Stack.Screen name="BookingDetail" component={BookingDetailScreen} />
       </Stack.Navigator>
     );
   }

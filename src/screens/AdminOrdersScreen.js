@@ -1,15 +1,31 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { getCeremony, getIyer } from '../data';
 import { useApp } from '../store';
 import { colors } from '../theme';
 import { AppHeader, EmptyState } from '../components';
-import { bi, money } from '../format';
+import { bi, formatDate, money } from '../format';
 
-export default function AdminOrdersScreen() {
-  const { t, language, orders, updateOrder } = useApp();
+export default function AdminOrdersScreen({ navigation }) {
+  const { t, language, orders, bookings, updateOrder } = useApp();
   return (
     <View style={styles.screen}>
       <AppHeader title={t('orders')} subtitle={t('shopOrders')} />
       <ScrollView contentContainerStyle={styles.body}>
+        <Text style={styles.heading}>{t('poojaOrders')}</Text>
+        {bookings.length === 0 ? <EmptyState title={t('emptyBookings')} /> : null}
+        {bookings.map((booking) => {
+          const ceremony = getCeremony(booking.ceremonyId);
+          const iyer = getIyer(booking.iyerId);
+          return (
+            <Pressable key={booking.id} style={styles.card} onPress={() => navigation.navigate('BookingDetail', { id: booking.id })}>
+              <Text style={styles.id}>{ceremony ? bi(language, ceremony) : booking.ceremonyId}</Text>
+              <Text style={styles.meta}>{booking.name} · {booking.phone}</Text>
+              <Text style={styles.meta}>{iyer ? (language === 'ta' ? iyer.name : iyer.nameEn) : ''} · {formatDate(booking.date, language)}</Text>
+              <Text style={styles.price}>{money(booking.total)} · {t(booking.status)}</Text>
+            </Pressable>
+          );
+        })}
+        <Text style={styles.heading}>{t('shopOrders')}</Text>
         {orders.length === 0 ? <EmptyState title={t('noOrders')} /> : null}
         {orders.map((order) => (
           <View key={order.id} style={styles.card}>
@@ -35,6 +51,7 @@ export default function AdminOrdersScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   body: { padding: 16, gap: 10 },
+  heading: { color: colors.ink, fontWeight: '800', fontSize: 16, marginTop: 6 },
   card: { backgroundColor: colors.card, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: colors.line, gap: 4 },
   id: { color: colors.ink, fontWeight: '800' },
   meta: { color: colors.muted },

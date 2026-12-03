@@ -1,16 +1,19 @@
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCeremony, getCity, getIyer, gothrams, nakshatrams, slots } from '../data';
 import { bi, choiceLabel, formatDate, money } from '../format';
 import { useApp } from '../store';
 import { colors } from '../theme';
 import { AppHeader, PrimaryButton } from '../components';
+import { BookingChat } from './BookingChat';
 
 const modeKey = { home: 'homeMode', temple: 'templeMode', virtual: 'virtualMode' };
 
 export default function BookingDetailScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { t, language, bookings, cancelBooking } = useApp();
+  const { t, language, bookings, cancelBooking, updateBooking, session } = useApp();
+  const [askCancel, setAskCancel] = useState(false);
   const booking = bookings.find((item) => item.id === route.params?.id);
 
   if (!booking) {
@@ -27,12 +30,8 @@ export default function BookingDetailScreen({ navigation, route }) {
   const city = getCity(booking.cityId);
   const slot = slots.find((item) => item.id === booking.slot);
 
-  function cancel() {
-    Alert.alert(t('cancelTitle'), t('cancelBody'), [
-      { text: t('back'), style: 'cancel' },
-      { text: t('cancel'), style: 'destructive', onPress: () => cancelBooking(booking.id) },
-    ]);
-  }
+  const isIyer = session?.role === 'iyer';
+  const canCancel = session?.role === 'user' && (booking.status === 'confirmed' || booking.status === 'requested');
 
   return (
     <View style={styles.screen}>
@@ -68,11 +67,25 @@ export default function BookingDetailScreen({ navigation, route }) {
           {booking.samagriCost > 0 ? <Row label={t('samagri')} value={money(booking.samagriCost)} /> : null}
           <Row label={t('total')} value={money(booking.total)} />
         </Card>
+        <Card>
+          <BookingChat booking={booking} />
+        </Card>
         <Text style={styles.note}>{t('demo')}</Text>
       </ScrollView>
-      {booking.status === 'confirmed' ? (
+      {isIyer && booking.status === 'requested' ? (
+        <View style={[styles.footer, styles.actions, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton label={t('accept')} onPress={() => updateBooking(booking.id, { status: 'confirmed' })} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <PrimaryButton label={t('reject')} onPress={() => updateBooking(booking.id, { status: 'rejected' })} />
+          </View>
+        </View>
+      ) : null}
+      {canCancel ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-          <PrimaryButton label={t('cancel')} onPress={cancel} />
+          {askCancel ? <Text style={styles.note}>{t('cancelBody')}</Text> : null}
+          <PrimaryButton label={t('cancel')} onPress={() => (askCancel ? cancelBooking(booking.id) : setAskCancel(true))} />
         </View>
       ) : null}
     </View>
@@ -115,6 +128,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.line,
+    gap: 8,
   },
+  actions: { flexDirection: 'row', gap: 8 },
   missing: { padding: 24, color: colors.muted },
 });

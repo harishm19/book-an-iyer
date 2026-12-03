@@ -1,25 +1,37 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useApp } from '../store';
 import { colors } from '../theme';
 import { AppHeader, PrimaryButton } from '../components';
 import { money } from '../format';
 
-export default function AdminHomeScreen() {
-  const { t, bookings, orders, logout } = useApp();
-  const openBookings = bookings.filter((item) => item.status === 'confirmed').length;
-  const pendingOrders = orders.filter((item) => item.status !== 'delivered').length;
-  const revenue = orders.reduce((sum, item) => sum + item.total, 0);
+export default function AdminHomeScreen({ navigation }) {
+  const { t, bookings, orders, payments, logout } = useApp();
+  const openBookings = bookings.filter((item) => item.status === 'requested' || item.status === 'confirmed').length;
+  const pendingPay = payments.filter((item) => item.status !== 'received').reduce((sum, item) => sum + item.amount, 0);
+
+  const tools = [
+    ['Orders', t('orders')],
+    ['Inventory', t('inventory')],
+    ['Products', t('productMaster')],
+    ['Reports', t('reports')],
+    ['Payments', t('payments')],
+    ['IyerAccess', t('iyerAccess')],
+  ];
 
   return (
     <View style={styles.screen}>
-      <AppHeader title={t('dashboard')} subtitle={t('iAmIyer')} />
+      <AppHeader title={t('dashboard')} subtitle={t('iAmAdmin')} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.grid}>
           <Stat label={t('devoteeBookings')} value={String(openBookings)} />
-          <Stat label={t('shopOrders')} value={String(pendingOrders)} />
-          <Stat label={t('total')} value={money(revenue)} />
+          <Stat label={t('shopOrders')} value={String(orders.length)} />
+          <Stat label={t('toCollect')} value={money(pendingPay)} />
         </View>
-        <Text style={styles.note}>{t('demo')}</Text>
+        {tools.map(([name, label]) => (
+          <Pressable key={name} style={styles.tool} onPress={() => navigation.navigate(name)}>
+            <Text style={styles.toolText}>{label}</Text>
+          </Pressable>
+        ))}
         <PrimaryButton label={t('logout')} onPress={logout} />
       </ScrollView>
     </View>
@@ -37,10 +49,11 @@ function Stat({ label, value }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  body: { padding: 16, gap: 16 },
+  body: { padding: 16, gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   stat: { width: '47%', backgroundColor: colors.card, borderRadius: 16, padding: 14, borderWidth: 1, borderColor: colors.line },
-  value: { color: colors.maroon, fontSize: 22, fontWeight: '800' },
+  value: { color: colors.maroon, fontSize: 20, fontWeight: '800' },
   label: { color: colors.muted, marginTop: 4 },
-  note: { color: colors.muted, lineHeight: 20 },
+  tool: { backgroundColor: colors.card, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.line },
+  toolText: { color: colors.ink, fontWeight: '800', fontSize: 16 },
 });

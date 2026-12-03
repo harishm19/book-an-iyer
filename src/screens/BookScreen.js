@@ -83,7 +83,7 @@ export default function BookScreen({ navigation, route }) {
       travel,
       samagriCost,
       total,
-      status: 'confirmed',
+      status: 'requested',
     };
     updateProfile({ name: booking.name, phone: booking.phone, gothram, nakshatram });
     addBooking(booking);

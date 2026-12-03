@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getProduct } from '../products';
 import { bi, money } from '../format';
 import { useApp } from '../store';
 import { colors } from '../theme';
@@ -9,16 +8,20 @@ import { AppHeader, EmptyState, Field, PrimaryButton } from '../components';
 
 export default function CartScreen({ navigation }) {
   const insets = useSafeAreaInsets();
-  const { t, language, cart, setQty, clearCart, placeOrder, profile } = useApp();
+  const { t, language, cart, setQty, clearCart, placeOrder, profile, catalog } = useApp();
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
   const [address, setAddress] = useState('');
   const [error, setError] = useState('');
-  const lines = cart.map((item) => ({ ...item, product: getProduct(item.productId) })).filter((item) => item.product);
+  const lines = cart.map((item) => ({ ...item, product: catalog.find((product) => product.id === item.productId) })).filter((item) => item.product);
   const total = lines.reduce((sum, item) => sum + item.product.price * item.qty, 0);
 
   function submit() {
     if (!lines.length) return;
+    if (lines.some((item) => item.qty > (item.product.stock ?? 0))) {
+      setError(t('outOfStock'));
+      return;
+    }
     if (!name.trim()) {
       setError(t('required'));
       return;

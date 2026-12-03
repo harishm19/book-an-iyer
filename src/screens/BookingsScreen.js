@@ -10,7 +10,7 @@ export default function BookingsScreen({ navigation }) {
   const { t, language, bookings, session } = useApp();
   const [tab, setTab] = useState('upcoming');
   const today = todayIso();
-  const upcoming = bookings.filter((item) => item.status === 'confirmed' && item.date >= today);
+  const upcoming = bookings.filter((item) => item.status === 'requested' || (item.status === 'confirmed' && item.date >= today));
   const past = bookings.filter((item) => !(item.status === 'confirmed' && item.date >= today));
   const list = tab === 'upcoming' ? upcoming : past;
 
@@ -41,7 +41,7 @@ export default function BookingsScreen({ navigation }) {
               >
                 <View style={styles.row}>
                   <Text style={styles.name}>{ceremony ? bi(language, ceremony) : booking.ceremonyId}</Text>
-                  <Text style={[styles.status, booking.status === 'cancelled' && styles.cancelled]}>
+                  <Text style={[styles.status, (booking.status === 'cancelled' || booking.status === 'rejected') && styles.cancelled, booking.status === 'requested' && styles.requested]}>
                     {t(booking.status)}
                   </Text>
                 </View>
@@ -94,6 +94,7 @@ const styles = StyleSheet.create({
   name: { flex: 1, color: colors.ink, fontWeight: '800', fontSize: 16 },
   status: { color: colors.green, fontWeight: '800' },
   cancelled: { color: colors.danger },
+  requested: { color: colors.saffron },
   meta: { color: colors.muted, marginTop: 4 },
   price: { color: colors.maroon, fontWeight: '800', marginTop: 8 },
 });
