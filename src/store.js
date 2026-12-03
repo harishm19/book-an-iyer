@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { strings } from './i18n';
+import { readCurrentCity } from './location';
+import { iyers as sampleIyers } from './data';
 import { products as baseProducts } from './products';
 
 const KEY = 'book-an-iyer-v1';
@@ -20,6 +22,40 @@ const SEED_IYER = {
   iyerId: 'ramanathan',
   status: 'approved',
 };
+
+function profileFromAccount(account) {
+  const cityId = account.cityId || '';
+  return {
+    id: account.iyerId || account.id,
+    name: account.name,
+    nameEn: account.nameEn || account.name,
+    initial: (account.name || 'ஐ').trim().slice(0, 1),
+    tradition: { ta: account.tradition || '', en: account.traditionEn || account.tradition || '' },
+    area: { ta: account.area || '', en: account.areaEn || account.area || '' },
+    cities: cityId ? [cityId] : [],
+    servesVirtual: !!account.servesVirtual,
+    years: Number(account.years) || 0,
+    rating: Number(account.rating) || 0,
+    ratingCount: Number(account.ratingCount) || 0,
+    languages: { ta: account.languages || '', en: account.languagesEn || account.languages || '' },
+    ceremonies: Array.isArray(account.ceremonies) && account.ceremonies.length ? account.ceremonies : ['ganapathi-homam'],
+    about: { ta: account.about || '', en: account.aboutEn || account.about || '' },
+    registered: true,
+    active: account.active !== false,
+  };
+}
+
+function buildIyers(accounts, flags, activeOnly) {
+  const sampleIds = new Set(sampleIyers.map((item) => item.id));
+  const sample = sampleIyers
+    .filter((item) => !activeOnly || flags[item.id] !== false)
+    .map((item) => ({ ...item, active: flags[item.id] !== false, ratingCount: item.ratingCount || 0 }));
+  const added = accounts
+    .filter((account) => account.status === 'approved' && account.iyerId && !sampleIds.has(account.iyerId))
+    .filter((account) => !activeOnly || account.active !== false)
+    .map(profileFromAccount);
+  return [...sample, ...added];
+}
 
 function withSeedIyer(list) {
   const accounts = Array.isArray(list) ? list : [];
@@ -56,6 +92,7 @@ export function AppProvider({ children }) {
   const [orders, setOrders] = useState([]);
   const [hiddenProducts, setHiddenProducts] = useState([]);
   const [iyerAccounts, setIyerAccounts] = useState([SEED_IYER]);
+  const [iyerFlags, setIyerFlags] = useState({});
   const [productExtras, setProductExtras] = useState([]);
   const [productEdits, setProductEdits] = useState({});
   const [payments, setPayments] = useState([]);
@@ -82,6 +119,7 @@ export function AppProvider({ children }) {
           if (Array.isArray(saved.orders)) setOrders(saved.orders);
           if (Array.isArray(saved.hiddenProducts)) setHiddenProducts(saved.hiddenProducts);
           setIyerAccounts(withSeedIyer(saved.iyerAccounts));
+          if (saved.iyerFlags && typeof saved.iyerFlags === 'object') setIyerFlags(saved.iyerFlags);
           if (Array.isArray(saved.productExtras)) setProductExtras(saved.productExtras);
           if (saved.productEdits && typeof saved.productEdits === 'object') setProductEdits(saved.productEdits);
           if (Array.isArray(saved.payments)) setPayments(saved.payments);
@@ -111,12 +149,29 @@ export function AppProvider({ children }) {
         orders,
         hiddenProducts,
         iyerAccounts,
+        iyerFlags,
         productExtras,
         productEdits,
         payments,
       }),
     ).catch(() => {});
-  }, [ready, language, cityId, profile, bookings, session, cart, orders, hiddenProducts, iyerAccounts, productExtras, productEdits, payments]);
+  }, [ready, language, cityId, profile, bookings, session, cart, orders, hiddenProducts, iyerAccounts, iyerFlags, productExtras, productEdits, payments]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    readCurrentCity()
+      .then((id) => {
+        if (active && id) setCityId(id);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [ready]);
+
+  const directory = useMemo(() => buildIyers(iyerAccounts, iyerFlags, true), [iyerAccounts, iyerFlags]);
+  const allIyers = useMemo(() => buildIyers(iyerAccounts, iyerFlags, false), [iyerAccounts, iyerFlags]);
 
   const catalog = useMemo(
     () => buildCatalog(productExtras, productEdits, hiddenProducts),
@@ -130,6 +185,15 @@ export function AppProvider({ children }) {
       setLanguage,
       cityId,
       setCityId,
+      refreshLocation: async () => {
+        try {
+          const id = await readCurrentCity();
+          if (id) setCityId(id);
+          return id;
+        } catch {
+          return null;
+        }
+      },
       profile,
       updateProfile: (patch) => setProfile((current) => ({ ...current, ...patch })),
       bookings,
@@ -143,8 +207,8 @@ export function AppProvider({ children }) {
             ref: next.id,
             name: next.name,
             amount: next.total,
-            method: 'to collect',
-            status: 'pending',
+            method: booking.paymentMethod || 'to collect',
+            status: booking.paymentStatus || 'pending',
             at: new Date().toISOString(),
           },
           ...list,
@@ -171,23 +235,46 @@ export function AppProvider({ children }) {
         const account = iyerAccounts.find((item) => item.phone === digits && item.password === password);
         if (!account) return false;
         if (account.status !== 'approved') return account.status;
-        setSession({ role: 'iyer', name: account.name, phone: digits, iyerId: account.iyerId });
+        if (account.active === false || (account.iyerId && iyerFlags[account.iyerId] === false)) return 'inactive';
+        setSession({ role: 'iyer', name: account.name, phone: digits, iyerId: account.iyerId || account.id });
         return true;
       },
-      registerIyer: ({ name, phone, password }) => {
-        const digits = phone.replace(/\D/g, '');
+      registerIyer: (draft) => {
+        const digits = String(draft.phone || '').replace(/\D/g, '');
         if (iyerAccounts.some((item) => item.phone === digits)) return 'exists';
+        const id = `IY${Date.now().toString().slice(-8)}`;
         setIyerAccounts((list) => [
-          { id: `IY${Date.now().toString().slice(-8)}`, name: name.trim(), phone: digits, password, iyerId: '', status: 'pending' },
+          {
+            ...draft,
+            id,
+            iyerId: id,
+            name: draft.name.trim(),
+            nameEn: (draft.nameEn || draft.name).trim(),
+            phone: digits,
+            password: draft.password,
+            rating: Number(draft.rating) || 0,
+            years: Number(draft.years) || 0,
+            status: 'pending',
+            active: true,
+          },
           ...list,
         ]);
         return true;
       },
-      setIyerAccess: (id, status, iyerId) =>
+      setIyerAccess: (id, status) =>
         setIyerAccounts((list) =>
-          list.map((item) => (item.id === id ? { ...item, status, iyerId: iyerId || item.iyerId } : item)),
+          list.map((item) =>
+            item.id === id ? { ...item, status, active: status === 'approved', iyerId: item.iyerId || item.id } : item,
+          ),
         ),
+      setIyerActive: (id, active) => {
+        setIyerFlags((flags) => ({ ...flags, [id]: active }));
+        setIyerAccounts((list) => list.map((item) => (item.id === id || item.iyerId === id ? { ...item, active } : item)));
+      },
       iyerAccounts,
+      iyerFlags,
+      directory,
+      allIyers,
       loginAdmin: ({ email, password }) => {
         if (email.trim().toLowerCase() !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) return false;
         setSession({ role: 'admin', name: 'Admin', email: ADMIN_EMAIL });
@@ -262,7 +349,7 @@ export function AppProvider({ children }) {
         setHiddenProducts((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id])),
       t: (key) => strings[language]?.[key] ?? strings.en[key] ?? key,
     }),
-    [ready, language, cityId, profile, bookings, session, cart, orders, hiddenProducts, menuOpen, iyerAccounts, catalog, payments],
+    [ready, language, cityId, profile, bookings, session, cart, orders, hiddenProducts, menuOpen, iyerAccounts, iyerFlags, directory, allIyers, catalog, payments],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

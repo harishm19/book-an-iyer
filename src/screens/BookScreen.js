@@ -12,9 +12,9 @@ const dates = upcomingDates(18);
 
 export default function BookScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { t, language, cityId, profile, updateProfile, addBooking } = useApp();
+  const { t, language, cityId, profile, updateProfile, allIyers } = useApp();
   const ceremony = getCeremony(route.params?.ceremonyId);
-  const iyer = getIyer(route.params?.iyerId);
+  const iyer = getIyer(route.params?.iyerId, allIyers);
   const city = getCity(cityId);
   const modes = ceremony && iyer ? modesFor(iyer, ceremony, cityId) : [];
   const [date, setDate] = useState(dates[0]);
@@ -28,7 +28,6 @@ export default function BookScreen({ navigation, route }) {
   const [notes, setNotes] = useState('');
   const [samagri, setSamagri] = useState(false);
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
 
   if (!ceremony || !iyer) {
     return (
@@ -63,7 +62,6 @@ export default function BookScreen({ navigation, route }) {
       setError(t('noMode'));
       return;
     }
-    setSaving(true);
     const booking = {
       id: `AIY${Date.now().toString().slice(-8)}`,
       ceremonyId: ceremony.id,
@@ -86,8 +84,7 @@ export default function BookScreen({ navigation, route }) {
       status: 'requested',
     };
     updateProfile({ name: booking.name, phone: booking.phone, gothram, nakshatram });
-    addBooking(booking);
-    navigation.replace('BookingDetail', { id: booking.id });
+    navigation.navigate('PayBooking', { draft: booking });
   }
 
   return (
@@ -194,7 +191,7 @@ export default function BookScreen({ navigation, route }) {
         {error ? <Text style={styles.error}>{error}</Text> : null}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-        <PrimaryButton label={t('confirm')} onPress={confirm} disabled={saving || modes.length === 0} />
+        <PrimaryButton label={t('continuePay')} onPress={confirm} disabled={modes.length === 0} />
       </View>
     </View>
   );

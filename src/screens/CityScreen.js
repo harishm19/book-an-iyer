@@ -8,8 +8,19 @@ import { colors } from '../theme';
 import { AppHeader } from '../components';
 
 export default function CityScreen({ navigation }) {
-  const { t, language, cityId, setCityId } = useApp();
+  const { t, language, cityId, setCityId, refreshLocation } = useApp();
   const [query, setQuery] = useState('');
+  const [locError, setLocError] = useState('');
+
+  async function useHere() {
+    setLocError('');
+    const id = await refreshLocation();
+    if (!id) {
+      setLocError(t('locationDenied'));
+      return;
+    }
+    navigation.goBack();
+  }
   const text = query.trim();
   const lower = text.toLowerCase();
   const list = cities.filter((city) => !text || city.ta.includes(text) || city.en.toLowerCase().includes(lower));
@@ -27,6 +38,11 @@ export default function CityScreen({ navigation }) {
         />
       </View>
       <ScrollView contentContainerStyle={styles.body}>
+        <Pressable style={styles.here} onPress={useHere}>
+          <Ionicons name="locate" size={20} color={colors.red} />
+          <Text style={styles.hereText}>{t('useLocation')}</Text>
+        </Pressable>
+        {locError ? <Text style={styles.error}>{locError}</Text> : null}
         {list.map((city) => {
           const selected = city.id === cityId;
           return (
@@ -62,6 +78,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   body: { padding: 16, gap: 8 },
+  here: {
+    backgroundColor: '#FFF1F1',
+    borderRadius: 14,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.red,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  hereText: { color: colors.red, fontWeight: '800', fontSize: 16 },
+  error: { color: colors.danger, lineHeight: 20 },
   row: {
     backgroundColor: colors.card,
     borderRadius: 14,

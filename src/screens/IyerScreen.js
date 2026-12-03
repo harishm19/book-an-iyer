@@ -8,8 +8,9 @@ import { AppHeader, PrimaryButton } from '../components';
 
 export default function IyerScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { t, language } = useApp();
-  const iyer = getIyer(route.params?.id);
+  const { t, language, allIyers, directory } = useApp();
+  const iyer = getIyer(route.params?.id, allIyers);
+  const bookable = directory.some((item) => item.id === iyer?.id);
   const selected = getCeremony(route.params?.ceremonyId);
 
   if (!iyer) {
@@ -33,8 +34,10 @@ export default function IyerScreen({ navigation, route }) {
           </View>
           <Text style={styles.name}>{name}</Text>
           <Text style={styles.meta}>
-            {bi(language, iyer.area)} · {iyer.rating.toFixed(1)} · {t('sample')}
+            {bi(language, iyer.area)} · ★ {Number(iyer.rating).toFixed(1)}
+            {iyer.ratingCount ? ` (${iyer.ratingCount})` : ''} · {iyer.years} {t('years')}
           </Text>
+          {!bookable ? <Text style={styles.meta}>{t('inactive')}</Text> : null}
           <Text style={styles.about}>{bi(language, iyer.about)}</Text>
         </View>
         <Info label={t('tradition')} value={bi(language, iyer.tradition)} />
@@ -48,7 +51,9 @@ export default function IyerScreen({ navigation, route }) {
             <Pressable
               key={id}
               style={[styles.row, active && styles.rowOn]}
-              onPress={() => navigation.navigate('Book', { iyerId: iyer.id, ceremonyId: id })}
+              onPress={() => {
+                if (bookable) navigation.navigate('Book', { iyerId: iyer.id, ceremonyId: id });
+              }}
             >
               <View style={{ flex: 1 }}>
                 <Text style={styles.rowTitle}>{bi(language, ceremony)}</Text>
@@ -59,7 +64,7 @@ export default function IyerScreen({ navigation, route }) {
           );
         })}
       </ScrollView>
-      {selected ? (
+      {selected && bookable ? (
         <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
           <View style={{ flex: 1 }}>
             <Text style={styles.rowTitle}>{bi(language, selected)}</Text>

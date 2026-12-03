@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { AppHeader, EmptyState } from '../components';
 
 export default function BookingsScreen({ navigation }) {
-  const { t, language, bookings, session } = useApp();
+  const { t, language, bookings, session, allIyers } = useApp();
   const [tab, setTab] = useState('upcoming');
   const today = todayIso();
   const upcoming = bookings.filter((item) => item.status === 'requested' || (item.status === 'confirmed' && item.date >= today));
@@ -31,7 +31,7 @@ export default function BookingsScreen({ navigation }) {
         ) : (
           list.map((booking) => {
             const ceremony = getCeremony(booking.ceremonyId);
-            const iyer = getIyer(booking.iyerId);
+            const iyer = getIyer(booking.iyerId, allIyers);
             const slot = slots.find((item) => item.id === booking.slot);
             return (
               <Pressable

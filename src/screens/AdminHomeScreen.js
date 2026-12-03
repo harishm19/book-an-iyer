@@ -5,8 +5,9 @@ import { AppHeader, PrimaryButton } from '../components';
 import { money } from '../format';
 
 export default function AdminHomeScreen({ navigation }) {
-  const { t, bookings, orders, payments, logout } = useApp();
+  const { t, bookings, orders, payments, iyerAccounts, logout } = useApp();
   const openBookings = bookings.filter((item) => item.status === 'requested' || item.status === 'confirmed').length;
+  const waitingIyers = iyerAccounts.filter((item) => item.status === 'pending').length;
   const pendingPay = payments.filter((item) => item.status !== 'received').reduce((sum, item) => sum + item.amount, 0);
 
   const tools = [
@@ -29,7 +30,7 @@ export default function AdminHomeScreen({ navigation }) {
         </View>
         {tools.map(([name, label]) => (
           <Pressable key={name} style={styles.tool} onPress={() => navigation.navigate(name)}>
-            <Text style={styles.toolText}>{label}</Text>
+            <Text style={styles.toolText}>{name === 'IyerAccess' && waitingIyers ? `${label} (${waitingIyers})` : label}</Text>
           </Pressable>
         ))}
         <PrimaryButton label={t('logout')} onPress={logout} />

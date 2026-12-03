@@ -29,9 +29,9 @@ const CEREMONY_IMAGES = {
 const AVATAR = ['#FFE0B2', '#C8E6C9', '#FFF3B0', '#FFCDD2'];
 
 export default function HomeScreen({ navigation }) {
-  const { t, language, cityId, setMenuOpen } = useApp();
+  const { t, language, cityId, directory, setMenuOpen } = useApp();
   const city = getCity(cityId);
-  const { local, online } = iyersForCity(cityId);
+  const { local, online } = iyersForCity(cityId, directory);
   const featured = (local.length ? local : online).slice(0, 3);
 
   return (
@@ -101,7 +101,10 @@ export default function HomeScreen({ navigation }) {
                     </View>
                     <View style={styles.metaRow}>
                       <Ionicons name="star" size={13} color="#F5B400" />
-                      <Text style={styles.meta}>{iyer.rating.toFixed(1)}</Text>
+                      <Text style={styles.meta}>
+                        {Number(iyer.rating).toFixed(1)}
+                        {iyer.ratingCount ? ` · ${iyer.ratingCount}` : ''}
+                      </Text>
                     </View>
                   </View>
                 </Pressable>

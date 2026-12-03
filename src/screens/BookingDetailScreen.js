@@ -12,7 +12,7 @@ const modeKey = { home: 'homeMode', temple: 'templeMode', virtual: 'virtualMode'
 
 export default function BookingDetailScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { t, language, bookings, cancelBooking, updateBooking, session } = useApp();
+  const { t, language, bookings, cancelBooking, updateBooking, session, allIyers } = useApp();
   const [askCancel, setAskCancel] = useState(false);
   const booking = bookings.find((item) => item.id === route.params?.id);
 
@@ -26,7 +26,7 @@ export default function BookingDetailScreen({ navigation, route }) {
   }
 
   const ceremony = getCeremony(booking.ceremonyId);
-  const iyer = getIyer(booking.iyerId);
+  const iyer = getIyer(booking.iyerId, allIyers);
   const city = getCity(booking.cityId);
   const slot = slots.find((item) => item.id === booking.slot);
 
@@ -66,6 +66,9 @@ export default function BookingDetailScreen({ navigation, route }) {
           {booking.travel > 0 ? <Row label={t('travel')} value={money(booking.travel)} /> : null}
           {booking.samagriCost > 0 ? <Row label={t('samagri')} value={money(booking.samagriCost)} /> : null}
           <Row label={t('total')} value={money(booking.total)} />
+          {booking.paymentStatus === 'received' ? (
+            <Row label={t('paymentReceived')} value={`${t(booking.paymentMethod)} · ${booking.paymentRef || ''}`} />
+          ) : null}
         </Card>
         <Card>
           <BookingChat booking={booking} />

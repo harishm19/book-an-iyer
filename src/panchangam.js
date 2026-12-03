@@ -131,6 +131,7 @@ const PLACES = {
   madurai: { lat: 9.9252, lon: 78.1198, tz: 5.5 },
   trichy: { lat: 10.7905, lon: 78.7047, tz: 5.5 },
   salem: { lat: 11.6643, lon: 78.146, tz: 5.5 },
+  krishnagiri: { lat: 12.5266, lon: 78.2137, tz: 5.5 },
   thanjavur: { lat: 10.787, lon: 79.1378, tz: 5.5 },
   kanchipuram: { lat: 12.8342, lon: 79.7036, tz: 5.5 },
   rameswaram: { lat: 9.288, lon: 79.3129, tz: 5.5 },

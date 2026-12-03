@@ -6,7 +6,7 @@ import { AppHeader, EmptyState } from '../components';
 import { bi, formatDate, money } from '../format';
 
 export default function AdminOrdersScreen({ navigation }) {
-  const { t, language, orders, bookings, updateOrder } = useApp();
+  const { t, language, orders, bookings, updateOrder, allIyers } = useApp();
   return (
     <View style={styles.screen}>
       <AppHeader title={t('orders')} subtitle={t('shopOrders')} />
@@ -15,7 +15,7 @@ export default function AdminOrdersScreen({ navigation }) {
         {bookings.length === 0 ? <EmptyState title={t('emptyBookings')} /> : null}
         {bookings.map((booking) => {
           const ceremony = getCeremony(booking.ceremonyId);
-          const iyer = getIyer(booking.iyerId);
+          const iyer = getIyer(booking.iyerId, allIyers);
           return (
             <Pressable key={booking.id} style={styles.card} onPress={() => navigation.navigate('BookingDetail', { id: booking.id })}>
               <Text style={styles.id}>{ceremony ? bi(language, ceremony) : booking.ceremonyId}</Text>

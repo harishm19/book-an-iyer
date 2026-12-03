@@ -34,6 +34,9 @@ export default function RoleScreen({ navigation }) {
           <Text style={styles.cardBody}>{t('iyerLoginHint')}</Text>
         </View>
       </Pressable>
+      <Pressable onPress={() => navigation.navigate('IyerLogin', { register: true })}>
+        <Text style={styles.register}>{t('registerIyer')}</Text>
+      </Pressable>
       <Text style={styles.or}>{language === 'ta' ? 'அல்லது' : 'or'}</Text>
       <Pressable style={[styles.card, styles.adminCard]} onPress={() => navigation.navigate('AdminLogin')}>
         <Text style={styles.mark}>📋</Text>
@@ -63,4 +66,5 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.maroonDeep, fontSize: 20, fontWeight: '800' },
   cardBody: { color: colors.ink, marginTop: 4, lineHeight: 20 },
   or: { color: colors.gold, textAlign: 'center', marginVertical: 12, fontWeight: '700' },
+  register: { color: colors.gold, textAlign: 'center', marginTop: 10, fontWeight: '800' },
 });

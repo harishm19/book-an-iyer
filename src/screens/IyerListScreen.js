@@ -7,7 +7,7 @@ import { colors } from '../theme';
 import { AppHeader, EmptyState } from '../components';
 
 export default function IyerListScreen({ navigation, route }) {
-  const { t, language, cityId } = useApp();
+  const { t, language, cityId, directory } = useApp();
   const ceremony = getCeremony(route.params?.ceremonyId);
   if (!ceremony) {
     return (
@@ -17,7 +17,7 @@ export default function IyerListScreen({ navigation, route }) {
       </View>
     );
   }
-  const { local, online } = iyersForCeremony(ceremony, cityId);
+  const { local, online } = iyersForCeremony(ceremony, cityId, directory);
 
   return (
     <View style={styles.screen}>
@@ -68,7 +68,8 @@ function IyerCard({ iyer, language, t, onPress }) {
           {bi(language, iyer.tradition)} · {bi(language, iyer.area)}
         </Text>
         <Text style={styles.meta}>
-          {iyer.years} {t('years')} · {iyer.rating.toFixed(1)} · {t('sample')}
+          {bi(language, iyer.area)} · ★ {Number(iyer.rating).toFixed(1)}
+          {iyer.ratingCount ? ` (${iyer.ratingCount})` : ''} · {iyer.years} {t('years')}
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.muted} />

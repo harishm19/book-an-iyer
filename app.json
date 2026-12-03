@@ -22,6 +22,14 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow Book an Iyer to use your location so the district, including Krishnagiri, is set from where you are."
+        }
+      ]
+    ]
   }
 }

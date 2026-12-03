@@ -4,6 +4,7 @@ export const cities = [
   { id: 'madurai', ta: 'மதுரை', en: 'Madurai' },
   { id: 'trichy', ta: 'திருச்சி', en: 'Trichy' },
   { id: 'salem', ta: 'சேலம்', en: 'Salem' },
+  { id: 'krishnagiri', ta: 'கிருஷ்ணகிரி மாவட்டம்', en: 'Krishnagiri district' },
   { id: 'thanjavur', ta: 'தஞ்சாவூர்', en: 'Thanjavur' },
   { id: 'kanchipuram', ta: 'காஞ்சிபுரம்', en: 'Kanchipuram' },
   { id: 'rameswaram', ta: 'ராமேஸ்வரம்', en: 'Rameswaram' },
@@ -559,7 +560,7 @@ export const iyers = [
     initial: 'சு',
     tradition: { ta: 'பிராஹச்சரணம்', en: 'Brahacharanam' },
     area: { ta: 'ஆர்.எஸ். புரம்', en: 'R.S. Puram' },
-    cities: ['coimbatore', 'salem'],
+    cities: ['coimbatore', 'salem', 'krishnagiri'],
     servesVirtual: false,
     years: 22,
     rating: 4.8,
@@ -574,8 +575,8 @@ export const iyers = [
       'mahalaya',
     ],
     about: {
-      ta: 'கோயம்புத்தூர் மற்றும் சேலத்தில் ஹோமம், அமாவாசை மற்றும் மஹாளய கிரியை செய்கிறார்.',
-      en: 'Performs homams, amavasya, and mahalaya rites in Coimbatore and Salem.',
+      ta: 'கோயம்புத்தூர், சேலம் மற்றும் கிருஷ்ணகிரி மாவட்டத்தில் ஹோமம், அமாவாசை மற்றும் மஹாளய கிரியை செய்கிறார்.',
+      en: 'Performs homams, amavasya, and mahalaya rites in Coimbatore, Salem, and Krishnagiri district.',
     },
   },
   {
@@ -736,18 +737,18 @@ export function getCeremony(id) {
   return ceremonies.find((ceremony) => ceremony.id === id);
 }
 
-export function getIyer(id) {
-  return iyers.find((iyer) => iyer.id === id);
+export function getIyer(id, list = iyers) {
+  return list.find((iyer) => iyer.id === id);
 }
 
-export function iyersForCity(cityId) {
-  const local = iyers.filter((iyer) => iyer.cities.includes(cityId));
-  const online = iyers.filter((iyer) => iyer.servesVirtual && !local.includes(iyer));
+export function iyersForCity(cityId, list = iyers) {
+  const local = list.filter((iyer) => iyer.cities.includes(cityId));
+  const online = list.filter((iyer) => iyer.servesVirtual && !local.includes(iyer));
   return { local, online };
 }
 
-export function iyersForCeremony(ceremony, cityId) {
-  const list = iyers.filter((iyer) => iyer.ceremonies.includes(ceremony.id));
+export function iyersForCeremony(ceremony, cityId, source = iyers) {
+  const list = source.filter((iyer) => iyer.ceremonies.includes(ceremony.id));
   if (ceremony.distant) return { local: list, online: [] };
   const allowsVisit = ceremony.modes.some((mode) => mode !== 'virtual');
   const local = list.filter((iyer) => {

@@ -10,6 +10,7 @@ import CeremonyScreen from './screens/CeremonyScreen';
 import IyerListScreen from './screens/IyerListScreen';
 import IyerScreen from './screens/IyerScreen';
 import BookScreen from './screens/BookScreen';
+import PayBookingScreen, { BookingConfirmedScreen } from './screens/PayBookingScreen';
 import BookingsScreen from './screens/BookingsScreen';
 import BookingDetailScreen from './screens/BookingDetailScreen';
 import AccountScreen from './screens/AccountScreen';
@@ -110,6 +111,8 @@ function sharedScreens() {
     <Stack.Screen key="IyerList" name="IyerList" component={IyerListScreen} />,
     <Stack.Screen key="Iyer" name="Iyer" component={IyerScreen} />,
     <Stack.Screen key="Book" name="Book" component={BookScreen} />,
+    <Stack.Screen key="PayBooking" name="PayBooking" component={PayBookingScreen} />,
+    <Stack.Screen key="BookingConfirmed" name="BookingConfirmed" component={BookingConfirmedScreen} />,
     <Stack.Screen key="BookingDetail" name="BookingDetail" component={BookingDetailScreen} />,
     <Stack.Screen key="City" name="City" component={CityScreen} options={{ presentation: 'modal' }} />,
     <Stack.Screen key="Panchangam" name="Panchangam" component={PanchangamScreen} />,

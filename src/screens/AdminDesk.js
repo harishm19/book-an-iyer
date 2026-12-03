@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { getCeremony, iyers } from '../data';
+import { cities, getCeremony, iyers } from '../data';
 import { money } from '../format';
 import { useApp } from '../store';
 import { colors } from '../theme';
@@ -80,47 +79,65 @@ export function AdminPaymentsScreen({ navigation }) {
 }
 
 export function AdminIyersScreen({ navigation }) {
-  const { t, language, iyerAccounts, setIyerAccess } = useApp();
+  const { t, language, iyerAccounts, iyerFlags, setIyerAccess, setIyerActive } = useApp();
   return (
     <View style={styles.screen}>
       <AppHeader title={t('iyerAccess')} onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.body}>
         {iyerAccounts.map((account) => (
-          <IyerCard key={account.id} account={account} t={t} language={language} onAccess={setIyerAccess} />
+          <IyerAccount key={account.id} account={account} t={t} language={language} onAccess={setIyerAccess} onActive={setIyerActive} />
         ))}
+        <Text style={styles.name}>{t('iyers')}</Text>
+        {iyers.map((iyer) => {
+          const active = iyerFlags[iyer.id] !== false;
+          return (
+            <View key={iyer.id} style={styles.card}>
+              <Text style={styles.name}>{language === 'ta' ? iyer.name : iyer.nameEn}</Text>
+              <Text style={styles.meta}>
+                {language === 'ta' ? iyer.area.ta : iyer.area.en} · ★ {iyer.rating.toFixed(1)} · {active ? t('active') : t('inactive')}
+              </Text>
+              <Pressable style={active ? styles.no : styles.ok} onPress={() => onActivePress(setIyerActive, iyer.id, !active)}>
+                <Text style={active ? styles.noText : styles.okText}>{active ? t('makeInactive') : t('makeActive')}</Text>
+              </Pressable>
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
 }
 
-function IyerCard({ account, t, language, onAccess }) {
-  const [iyerId, setIyerId] = useState(account.iyerId || iyers[0]?.id);
+function onActivePress(setIyerActive, id, active) {
+  setIyerActive(id, active);
+}
+
+function IyerAccount({ account, t, language, onAccess, onActive }) {
+  const place = cities.find((city) => city.id === account.cityId);
+  const active = account.active !== false;
   return (
     <View style={styles.card}>
-      <Text style={styles.name}>{account.name}</Text>
+      <Text style={styles.name}>{language === 'ta' ? account.name : account.nameEn || account.name}</Text>
       <Text style={styles.meta}>{account.phone} · {t(account.status === 'approved' ? 'confirmed' : account.status === 'rejected' ? 'rejected' : 'requested')}</Text>
+      {account.area ? <Text style={styles.meta}>{t('areaLabel')}: {account.area}{place ? `, ${language === 'ta' ? place.ta : place.en}` : ''}</Text> : null}
+      {account.tradition ? <Text style={styles.meta}>{t('tradition')}: {account.tradition}</Text> : null}
+      {account.years ? <Text style={styles.meta}>{t('experience')}: {account.years}</Text> : null}
+      {account.rating ? <Text style={styles.meta}>{t('rating')}: ★ {Number(account.rating).toFixed(1)}</Text> : null}
+      {account.languages ? <Text style={styles.meta}>{t('languages')}: {account.languages}</Text> : null}
+      {account.about ? <Text style={styles.meta}>{account.about}</Text> : null}
       {account.status !== 'approved' ? (
-        <>
-          <Text style={styles.meta}>{t('assignIyer')}</Text>
-          <View style={styles.picks}>
-            {iyers.map((iyer) => (
-              <Pressable key={iyer.id} style={[styles.pick, iyerId === iyer.id && styles.pickOn]} onPress={() => setIyerId(iyer.id)}>
-                <Text style={[styles.pickText, iyerId === iyer.id && styles.pickTextOn]} numberOfLines={1}>
-                  {language === 'ta' ? iyer.name : iyer.nameEn}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          <View style={styles.actions}>
-            <Pressable style={styles.ok} onPress={() => onAccess(account.id, 'approved', iyerId)}>
-              <Text style={styles.okText}>{t('approve')}</Text>
-            </Pressable>
-            <Pressable style={styles.no} onPress={() => onAccess(account.id, 'rejected', iyerId)}>
-              <Text style={styles.noText}>{t('reject')}</Text>
-            </Pressable>
-          </View>
-        </>
-      ) : null}
+        <View style={styles.actions}>
+          <Pressable style={styles.ok} onPress={() => onAccess(account.id, 'approved')}>
+            <Text style={styles.okText}>{t('approve')}</Text>
+          </Pressable>
+          <Pressable style={styles.no} onPress={() => onAccess(account.id, 'rejected')}>
+            <Text style={styles.noText}>{t('reject')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <Pressable style={active ? styles.no : styles.ok} onPress={() => onActive(account.iyerId || account.id, !active)}>
+          <Text style={active ? styles.noText : styles.okText}>{active ? t('makeInactive') : t('makeActive')}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

@@ -10,7 +10,7 @@ const modeKey = { home: 'homeMode', temple: 'templeMode', virtual: 'virtualMode'
 
 export default function CeremonyScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
-  const { t, language, cityId } = useApp();
+  const { t, language, cityId, directory } = useApp();
   const ceremony = getCeremony(route.params?.id);
 
   if (!ceremony) {
@@ -22,7 +22,7 @@ export default function CeremonyScreen({ navigation, route }) {
     );
   }
 
-  const { local, online } = iyersForCeremony(ceremony, cityId);
+  const { local, online } = iyersForCeremony(ceremony, cityId, directory);
   const count = local.length + online.length;
 
   return (
